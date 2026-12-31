@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learner friction audit</title>
+<style>
+  /* Make it yours: change the colors in this block. --main is the strongest one. Keep it dark enough for white text. */
+  :root {
+    color-scheme: light;
+    --paper: #fcfcfd; --ink: #1d2229; --soft: #5b626c; --rule: #e2e5e9;
+    --main: #24405c; --mint: #d3e3f0; --sage: #ebf1f6; --clay: #9c4a3c; --blush: #fbeae5;
+    --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 var(--sans); }
+  .page { max-width: 1080px; margin: 0 auto; padding: 56px 32px 72px; }
+  h1 { margin: 0 0 8px; font-weight: 400; font-size: 40px; line-height: 1.12; letter-spacing: -0.035em; }
+  h2 { margin: 0; font-weight: 500; font-size: 20px; line-height: 1.3; letter-spacing: -0.015em; }
+  p { margin: 0; }
+  .course { color: var(--soft); }
+  .status { display: inline-block; margin-top: 20px; padding: 6px 12px; border-radius: 4px; background: var(--blush); color: #7d3529; font-size: 15px; }
+  .status.planned { background: var(--sage); color: var(--main); }
+  .status.ready { background: var(--mint); color: #1b3249; }
+  .facts { display: flex; flex-wrap: wrap; gap: 16px 40px; margin: 32px 0 40px; padding: 20px 0; border: solid var(--rule); border-width: 1px 0; }
+  .facts div { flex: 1 1 200px; }
+  dt { color: var(--soft); font-size: 14px; }
+  dd { margin: 2px 0 0; }
+  .layout { display: flex; gap: 48px; align-items: flex-start; }
+  .path { flex: 0 0 380px; margin: 0; padding: 0; list-style: none; }
+  .path > li { position: relative; padding-bottom: 28px; }
+  .path > li::before { content: ""; position: absolute; left: 50%; bottom: 7px; width: 1px; height: 21px; background: #a9bccd; }
+  .path > li::after { content: ""; position: absolute; left: 50%; bottom: 4px; width: 7px; height: 7px; margin-left: -3px; border: solid #7d97ae; border-width: 0 1px 1px 0; transform: rotate(45deg); }
+  .path > li:last-child { padding-bottom: 0; }
+  .path > li:last-child::before, .path > li:last-child::after { display: none; }
+  .cap { padding: 14px 20px; border-radius: 28px; background: var(--main); color: #fff; text-align: center; }
+  .cap.open { background: transparent; border: 1px dashed #7d97ae; color: var(--main); }
+  .stop { display: block; width: 100%; padding: 14px 18px 12px; border: 1px solid #cdd6de; border-radius: 6px; background: #fff; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color .18s, background .18s, transform .18s; }
+  .stop:hover { border-color: var(--main); transform: translateY(-1px); }
+  .stop[aria-expanded="true"] { border-color: var(--main); background: var(--sage); }
+  :focus-visible { outline: 2px solid var(--main); outline-offset: 3px; }
+  .stop b { display: block; font-weight: 500; font-size: 17px; }
+  .stop i { display: block; color: var(--soft); font-style: normal; }
+  .tag { display: block; margin-bottom: 4px; color: var(--soft); font: 12px/1.5 var(--mono); }
+  .fork { display: flex; gap: 10px; margin-top: 10px; }
+  .fork span { flex: 1; padding: 7px 10px; border-radius: 4px; background: var(--blush); color: #7d3529; font-size: 14px; line-height: 1.35; }
+  .fork span + span { background: var(--mint); color: #1b3249; }
+  .detail { flex: 1 1 0; min-width: 0; }
+  .detail .rule { margin-top: 14px; }
+  .idea { margin-top: 14px; padding: 16px 20px; background: var(--sage); color: var(--main); font-size: 18px; line-height: 1.45; letter-spacing: -0.01em; }
+  .idea cite { display: block; margin-top: 4px; font-size: 14px; font-style: normal; letter-spacing: 0; }
+  .check { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--rule); }
+  .check > p { margin-top: 6px; }
+  .check .do { margin-top: 0; font-weight: 500; }
+  .check .k { color: var(--soft); }
+  .check .result { padding: 8px 12px; border-radius: 4px; background: var(--sage); }
+  .check .result.bad { background: var(--blush); }
+  .marks { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; border: 0; }
+  .marks legend { padding: 0; margin-bottom: 6px; color: var(--soft); font-size: 14px; }
+  .marks button { padding: 6px 14px; border: 1px solid #cdd6de; border-radius: 4px; background: #fff; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
+  .marks button[aria-pressed="true"] { background: var(--sage); border-color: var(--main); }
+  .marks button.bad[aria-pressed="true"] { background: var(--blush); border-color: var(--clay); }
+  .foot { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule); color: var(--soft); font-size: 15px; }
+  .foot ul { margin: 6px 0 16px; padding-left: 20px; }
+  @media (max-width: 820px) {
+    .page { padding: 32px 20px 56px; }
+    h1 { font-size: 32px; }
+    .layout { display: block; }
+    .path .detail { padding: 20px 2px 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main class="page" id="app"><noscript>This map needs JavaScript. The same plan is in audit.md.</noscript></main>
+<script id="data" type="application/json">{"audit": {"title": "Volunteer onboarding walkthrough", "course": "Invented example: volunteer onboarding for a food pantry that does not exist, in Google Classroom", "learner": "A new volunteer on their own phone, at the start of their first shift, probably standing up and short on time", "goal": "Know the food safety basics, sort allergens correctly, earn the shift badge and leave with the allergen chart", "signal": "On the first shift, a volunteer sorts a mixed crate with nobody correcting them.", "account": "TODO: is there a volunteer test account with no quiz score on it, and whose phone will you use?", "start": {"label": "Arrive for a first shift", "context": "The volunteer takes out their phone and opens the invitation"}, "stops": [{"id": "open-course", "label": "Open the course", "kind": "navigate", "question": "am i in the right place, and where do i start?", "checks": [{"do": "Open the invitation on a phone, signed in as a volunteer who has never seen the course.", "expect": "The volunteer gets into the course, and the first screen shows what to open first.", "if_it_fails": "The volunteer can't begin, and someone on shift has to stop and help.", "stakes": "stops", "status": "not run", "first": true}, {"do": "From the course on the phone, look for who to ask when something doesn't work.", "expect": "TODO: who should a volunteer ask during a shift, and where should the course say so?", "if_it_fails": "A volunteer who gets stuck waits, or gives up quietly.", "stakes": "slows", "status": "not run"}]}, {"id": "welcome-video", "label": "Welcome video", "kind": "media", "question": "can i follow this in a noisy room?", "checks": [{"do": "Play a minute of the video on the phone with the sound off.", "expect": "Captions can be turned on, and they match what is being said.", "if_it_fails": "A volunteer in a noisy room, or who doesn't hear well, misses the welcome and may not say so.", "stakes": "misleads", "status": "not run"}, {"do": "Pause the video partway, then play it again.", "expect": "The video pauses, and carries on from the same place.", "if_it_fails": "A volunteer who is called over mid-video has to find their place or watch it again.", "stakes": "slows", "status": "not run"}]}, {"id": "safety-pages", "label": "Food safety basics, 3 pages", "kind": "navigate", "question": "how much is left, and did it keep my place?", "checks": [{"do": "Go through the three pages on the phone, then on to the practice.", "expect": "The volunteer can tell which page comes next, and doesn't miss one.", "if_it_fails": "The volunteer skips a safety page without knowing, then meets it in the quiz.", "stakes": "misleads", "status": "not run"}, {"do": "Leave after page 2, lock the phone, and come back ten minutes later.", "expect": "TODO: should the course remember the page a volunteer was on, or is it enough that they can find page 3 in the list?", "if_it_fails": "The volunteer starts again, or guesses what they had finished.", "stakes": "slows", "status": "not run"}]}, {"id": "allergen-sorting", "label": "Allergen sorting practice", "kind": "practice", "question": "did i sort that right?", "checks": [{"do": "Finish the whole sorting practice on a phone, by touch.", "expect": "Every item can be picked up and dropped where the volunteer wants it, without the page scrolling instead.", "if_it_fails": "The volunteer can't finish the practice on the device they have.", "stakes": "stops", "status": "not run", "first": true}, {"do": "Put one allergen in the wrong group on purpose.", "expect": "The practice says the item is in the wrong group and why, and lets the volunteer move it.", "if_it_fails": "The volunteer goes on shift believing a wrong sort was right.", "stakes": "misleads", "status": "not run", "first": true}, {"do": "Try to finish the practice without dragging anything.", "expect": "TODO: is there another way to answer, such as tapping an item and then a group?", "if_it_fails": "A volunteer who can't drag, because of their hands or their screen, is shut out of the practice.", "stakes": "stops", "status": "not run"}]}, {"id": "safety-quiz", "label": "Food safety quiz", "kind": "gate", "question": "did i get my badge?", "rule": "4 of 5 correct earns the shift badge. TODO: what can a volunteer not do without the badge, and who checks it?", "checks": [{"do": "With an account that has no score yet, submit the quiz with 3 of 5 correct.", "expect": "No badge, and the page says that 4 are needed and what to do next.", "if_it_fails": "The volunteer has no badge, a shift about to start and no idea what to do.", "stakes": "stops", "side": "below", "status": "not run", "first": true}, {"do": "After scoring 3, still without a badge, open the allergen chart from the course menu, then from its direct link. Copy that link from the teacher account first.", "expect": "TODO: should a volunteer without the badge be able to open the chart?", "if_it_fails": "The volunteer misses a chart they were meant to have, or takes having it as a sign they passed.", "stakes": "misleads", "side": "below", "status": "not run"}, {"do": "After scoring 3, try to take the quiz again.", "expect": "TODO: how many tries does a volunteer get, how soon, and which score counts?", "if_it_fails": "A volunteer one answer short can't earn the badge that day.", "stakes": "stops", "side": "below", "status": "not run"}, {"do": "Submit the quiz with 4 of 5 correct.", "expect": "The shift badge appears.", "if_it_fails": "The volunteer did enough and has nothing to show for it.", "stakes": "stops", "side": "meets", "status": "not run", "first": true}], "below_label": "3/5: no badge yet", "meets_label": "4/5: shift badge"}, {"id": "allergen-chart", "label": "Allergen chart to keep (PDF)", "kind": "takeaway", "question": "will i have this when i need it?", "checks": [{"do": "Open the PDF on the phone from the volunteer account.", "expect": "The chart opens, without asking for permission or for another app.", "if_it_fails": "The volunteer starts sorting without the chart.", "stakes": "stops", "status": "not run"}, {"do": "Save the chart to the phone, close Classroom, turn off Wi-Fi and data, and open it again.", "expect": "The chart opens, and the volunteer can read an allergen line at arm's length.", "if_it_fails": "On the pantry floor the volunteer relies on memory.", "stakes": "slows", "status": "not run"}]}], "end": {"label": "Ready for volunteers", "context": "When every check has been run, nothing is left to fix and no question is open"}, "assumptions": ["The goal is inferred from the outline, which doesn't state one.", "Volunteers use their own phones, on a shared or busy floor.", "The practice and the badge may come from a tool outside Classroom, which could ask a volunteer to sign in again.", "All five items are visible from the start, and only the badge depends on a score."], "not_covered": ["WCAG conformance. The access checks here are a first look.", "Whether the food safety and allergen content is correct.", "Whether volunteers handle food safely after the course. That takes watching a real first shift."]}, "summary": {"line": "Plan drafted. 15 checks to walk, 7 questions for the designer.", "ready": false, "planned": true, "run": 0, "total": 15}, "ideas": {"navigate": ["Working memory is limited. Attention spent finding your place isn't spent on the lesson.", "Sweller, van Merriënboer and Paas, 1998"], "read": ["People learn more deeply when material that doesn't serve the point is left out.", "Mayer, 2023, coherence"], "practice": ["Feedback has to answer “where to next?”, not only “how am I going?”", "Hattie and Timperley, 2007"], "gate": ["A first check should lead to specific help and a second try. A lock on its own only does half of that.", "Guskey, 2010, on Bloom’s mastery learning"], "media": ["Spoken words share one limited channel, so two voices at once compete.", "Mayer, 2023"], "takeaway": ["Cues that show how things are organized help people find what matters. The same name in both places is one.", "Mayer, 2023, signaling"], "reflect": ["People say less when they think they’re being marked.", "a design judgment, not a finding"]}}</script>
+<script>
+(function () {
+  var data = JSON.parse(document.getElementById("data").textContent);
+  var audit = data.audit, summary = data.summary;
+  var app = document.getElementById("app");
+  var preview = {};   // marks made while exploring; they are never saved
+  var open = 0;
+
+  // The files keep "TODO:" so the script can count them. A reader sees whose call it is.
+  function plain(text) { return String(text).replace(/\bTODO:\s*/g, "Your call: "); }
+
+  function el(tag, props, children) {
+    var node = document.createElement(tag);
+    Object.keys(props || {}).forEach(function (key) {
+      if (key === "text") node.textContent = plain(props[key]);
+      else if (key === "onclick") node.addEventListener("click", props[key]);
+      else node.setAttribute(key, props[key]);
+    });
+    (children || []).forEach(function (child) { if (child) node.appendChild(child); });
+    return node;
+  }
+  function line(label, value, cls) {
+    return el("p", { class: cls || "" }, [el("span", { class: "k", text: label + " " }), document.createTextNode(plain(value))]);
+  }
+
+  document.title = audit.title;
+  app.textContent = "";
+  app.appendChild(el("header", {}, [
+    el("h1", { text: audit.title }),
+    el("p", { class: "course", text: audit.course }),
+    el("p", { class: "status" + (summary.ready ? " ready" : summary.planned ? " planned" : ""), text: summary.line })
+  ]));
+  app.appendChild(el("dl", { class: "facts" }, [["the learner", audit.learner], ["the goal", audit.goal], ["you'd know it worked if", audit.signal], ["test from", audit.account]].map(function (f) {
+    return el("div", {}, [el("dt", { text: f[0] }), el("dd", { text: f[1] })]);
+  })));
+
+  var path = el("ol", { class: "path", "aria-label": "The learner's path" });
+  var detail = el("section", { class: "detail", id: "detail", "aria-live": "polite" });
+  var layout = el("div", { class: "layout" }, [path, detail]);
+  var buttons = [];
+
+  function cap(node, isEnd) {
+    return el("li", {}, [el("div", { class: "cap" + (isEnd && !summary.ready ? " open" : "") }, [
+      el("div", { text: node.label }),
+      node.context ? el("small", { text: node.context }) : null
+    ])]);
+  }
+
+  path.appendChild(cap(audit.start, false));
+  audit.stops.forEach(function (stop, n) {
+    var count = stop.checks.length;
+    var parts = [
+      el("span", { class: "tag", text: stop.kind + " · " + count + (count === 1 ? " check" : " checks") }),
+      el("b", { text: stop.label }),
+      el("i", { text: stop.question })
+    ];
+    if (stop.kind === "gate") {
+      parts.push(el("span", { class: "fork" }, [
+        el("span", { text: stop.below_label || "rule not met" }),
+        el("span", { text: stop.meets_label || "rule met" })
+      ]));
+    }
+    var button = el("button", { class: "stop", type: "button", "aria-expanded": "false", "aria-controls": "detail", onclick: function () { show(n); } }, parts);
+    buttons.push(button);
+    path.appendChild(el("li", {}, [button]));
+  });
+  path.appendChild(cap(audit.end, true));
+  app.appendChild(layout);
+
+  function marks(stop, check, id) {
+    var set = el("fieldset", { class: "marks" }, [el("legend", { text: "try a result (preview only, nothing is saved)" })]);
+    ["pass", "needs fix"].forEach(function (value) {
+      set.appendChild(el("button", {
+        type: "button", class: value === "needs fix" ? "bad" : "", "aria-pressed": String(preview[id] === value), text: value,
+        onclick: function (event) {
+          preview[id] = preview[id] === value ? undefined : value;
+          Array.prototype.forEach.call(set.querySelectorAll("button"), function (b) {
+            b.setAttribute("aria-pressed", String(preview[id] === b.textContent));
+          });
+        }
+      }));
+    });
+    return set;
+  }
+
+  function place() {
+    var narrow = window.matchMedia && window.matchMedia("(max-width: 820px)").matches;
+    var home = narrow ? buttons[open].parentNode : layout;
+    if (detail.parentNode !== home) home.appendChild(detail);
+  }
+
+  function show(n) {
+    open = n;
+    var stop = audit.stops[n];
+    buttons.forEach(function (b, i) { b.setAttribute("aria-expanded", String(i === n)); });
+    detail.textContent = "";
+    detail.appendChild(el("h2", { text: stop.label }));
+    var idea = data.ideas[stop.kind];
+    detail.appendChild(el("p", { class: "idea" }, [document.createTextNode(idea[0] + " "), el("cite", { text: idea[1] })]));
+    if (stop.rule) detail.appendChild(line("rule:", stop.rule, "rule"));
+    stop.checks.forEach(function (check, i) {
+      var side = check.side ? (check.side === "below" ? "rule not met · " : "rule met · ") : "";
+      var recorded = check.status !== "not run";
+      detail.appendChild(el("article", { class: "check" }, [
+        el("span", { class: "tag", text: (check.first && !recorded ? "run first · " : "") + side + check.stakes + (check.owner === "platform" ? " · platform" : "") + " · " + check.status }),
+        el("p", { class: "do", text: check.do }),
+        line("expect:", check.expect),
+        line("if it fails:", check.if_it_fails),
+        recorded ? line(check.status + ", " + check.tested_on + ":", check.evidence, "result" + (check.status === "needs fix" ? " bad" : "")) : null,
+        check.history && check.history.length ? line("earlier:", check.history.join("; ")) : null,
+        recorded ? null : marks(stop, check, stop.id + "-" + i)
+      ]));
+    });
+    place();
+  }
+
+  app.appendChild(el("footer", { class: "foot" }, [
+    audit.assumptions && audit.assumptions.length ? el("p", { text: "Assumed, not confirmed:" }) : null,
+    audit.assumptions && audit.assumptions.length ? el("ul", {}, audit.assumptions.map(function (item) { return el("li", { text: item }); })) : null,
+    el("p", { text: "This audit doesn't cover:" }),
+    el("ul", {}, audit.not_covered.map(function (item) { return el("li", { text: item }); })),
+    el("p", { text: "stops: the learner can't continue. misleads: they continue with the wrong idea. slows: they lose time or patience." })
+  ]));
+  window.addEventListener("resize", place);
+  // Open on the gate when there is one, because that is where most is at stake.
+  show(Math.max(0, audit.stops.findIndex(function (s) { return s.kind === "gate"; })));
+})();
+</script>
+</body>
+</html>

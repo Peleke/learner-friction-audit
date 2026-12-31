@@ -1,0 +1,194 @@
+{
+  "title": "Volunteer onboarding walkthrough",
+  "course": "Invented example: volunteer onboarding for a food pantry that does not exist, in Google Classroom",
+  "learner": "A new volunteer on their own phone, at the start of their first shift, probably standing up and short on time",
+  "goal": "Know the food safety basics, sort allergens correctly, earn the shift badge and leave with the allergen chart",
+  "signal": "On the first shift, a volunteer sorts a mixed crate with nobody correcting them.",
+  "account": "TODO: is there a volunteer test account with no quiz score on it, and whose phone will you use?",
+  "start": {
+    "label": "Arrive for a first shift",
+    "context": "The volunteer takes out their phone and opens the invitation"
+  },
+  "stops": [
+    {
+      "id": "open-course",
+      "label": "Open the course",
+      "kind": "navigate",
+      "question": "am i in the right place, and where do i start?",
+      "checks": [
+        {
+          "do": "Open the invitation on a phone, signed in as a volunteer who has never seen the course.",
+          "expect": "The volunteer gets into the course, and the first screen shows what to open first.",
+          "if_it_fails": "The volunteer can't begin, and someone on shift has to stop and help.",
+          "stakes": "stops",
+          "status": "not run",
+          "first": true
+        },
+        {
+          "do": "From the course on the phone, look for who to ask when something doesn't work.",
+          "expect": "TODO: who should a volunteer ask during a shift, and where should the course say so?",
+          "if_it_fails": "A volunteer who gets stuck waits, or gives up quietly.",
+          "stakes": "slows",
+          "status": "not run"
+        }
+      ]
+    },
+    {
+      "id": "welcome-video",
+      "label": "Welcome video",
+      "kind": "media",
+      "question": "can i follow this in a noisy room?",
+      "checks": [
+        {
+          "do": "Play a minute of the video on the phone with the sound off.",
+          "expect": "Captions can be turned on, and they match what is being said.",
+          "if_it_fails": "A volunteer in a noisy room, or who doesn't hear well, misses the welcome and may not say so.",
+          "stakes": "misleads",
+          "status": "not run"
+        },
+        {
+          "do": "Pause the video partway, then play it again.",
+          "expect": "The video pauses, and carries on from the same place.",
+          "if_it_fails": "A volunteer who is called over mid-video has to find their place or watch it again.",
+          "stakes": "slows",
+          "status": "not run"
+        }
+      ]
+    },
+    {
+      "id": "safety-pages",
+      "label": "Food safety basics, 3 pages",
+      "kind": "navigate",
+      "question": "how much is left, and did it keep my place?",
+      "checks": [
+        {
+          "do": "Go through the three pages on the phone, then on to the practice.",
+          "expect": "The volunteer can tell which page comes next, and doesn't miss one.",
+          "if_it_fails": "The volunteer skips a safety page without knowing, then meets it in the quiz.",
+          "stakes": "misleads",
+          "status": "not run"
+        },
+        {
+          "do": "Leave after page 2, lock the phone, and come back ten minutes later.",
+          "expect": "TODO: should the course remember the page a volunteer was on, or is it enough that they can find page 3 in the list?",
+          "if_it_fails": "The volunteer starts again, or guesses what they had finished.",
+          "stakes": "slows",
+          "status": "not run"
+        }
+      ]
+    },
+    {
+      "id": "allergen-sorting",
+      "label": "Allergen sorting practice",
+      "kind": "practice",
+      "question": "did i sort that right?",
+      "checks": [
+        {
+          "do": "Finish the whole sorting practice on a phone, by touch.",
+          "expect": "Every item can be picked up and dropped where the volunteer wants it, without the page scrolling instead.",
+          "if_it_fails": "The volunteer can't finish the practice on the device they have.",
+          "stakes": "stops",
+          "status": "not run",
+          "first": true
+        },
+        {
+          "do": "Put one allergen in the wrong group on purpose.",
+          "expect": "The practice says the item is in the wrong group and why, and lets the volunteer move it.",
+          "if_it_fails": "The volunteer goes on shift believing a wrong sort was right.",
+          "stakes": "misleads",
+          "status": "not run",
+          "first": true
+        },
+        {
+          "do": "Try to finish the practice without dragging anything.",
+          "expect": "TODO: is there another way to answer, such as tapping an item and then a group?",
+          "if_it_fails": "A volunteer who can't drag, because of their hands or their screen, is shut out of the practice.",
+          "stakes": "stops",
+          "status": "not run"
+        }
+      ]
+    },
+    {
+      "id": "safety-quiz",
+      "label": "Food safety quiz",
+      "kind": "gate",
+      "question": "did i get my badge?",
+      "rule": "4 of 5 correct earns the shift badge. TODO: what can a volunteer not do without the badge, and who checks it?",
+      "checks": [
+        {
+          "do": "With an account that has no score yet, submit the quiz with 3 of 5 correct.",
+          "expect": "No badge, and the page says that 4 are needed and what to do next.",
+          "if_it_fails": "The volunteer has no badge, a shift about to start and no idea what to do.",
+          "stakes": "stops",
+          "side": "below",
+          "status": "not run",
+          "first": true
+        },
+        {
+          "do": "After scoring 3, still without a badge, open the allergen chart from the course menu, then from its direct link. Copy that link from the teacher account first.",
+          "expect": "TODO: should a volunteer without the badge be able to open the chart?",
+          "if_it_fails": "The volunteer misses a chart they were meant to have, or takes having it as a sign they passed.",
+          "stakes": "misleads",
+          "side": "below",
+          "status": "not run"
+        },
+        {
+          "do": "After scoring 3, try to take the quiz again.",
+          "expect": "TODO: how many tries does a volunteer get, how soon, and which score counts?",
+          "if_it_fails": "A volunteer one answer short can't earn the badge that day.",
+          "stakes": "stops",
+          "side": "below",
+          "status": "not run"
+        },
+        {
+          "do": "Submit the quiz with 4 of 5 correct.",
+          "expect": "The shift badge appears.",
+          "if_it_fails": "The volunteer did enough and has nothing to show for it.",
+          "stakes": "stops",
+          "side": "meets",
+          "status": "not run",
+          "first": true
+        }
+      ],
+      "below_label": "3/5: no badge yet",
+      "meets_label": "4/5: shift badge"
+    },
+    {
+      "id": "allergen-chart",
+      "label": "Allergen chart to keep (PDF)",
+      "kind": "takeaway",
+      "question": "will i have this when i need it?",
+      "checks": [
+        {
+          "do": "Open the PDF on the phone from the volunteer account.",
+          "expect": "The chart opens, without asking for permission or for another app.",
+          "if_it_fails": "The volunteer starts sorting without the chart.",
+          "stakes": "stops",
+          "status": "not run"
+        },
+        {
+          "do": "Save the chart to the phone, close Classroom, turn off Wi-Fi and data, and open it again.",
+          "expect": "The chart opens, and the volunteer can read an allergen line at arm's length.",
+          "if_it_fails": "On the pantry floor the volunteer relies on memory.",
+          "stakes": "slows",
+          "status": "not run"
+        }
+      ]
+    }
+  ],
+  "end": {
+    "label": "Ready for volunteers",
+    "context": "When every check has been run, nothing is left to fix and no question is open"
+  },
+  "assumptions": [
+    "The goal is inferred from the outline, which doesn't state one.",
+    "Volunteers use their own phones, on a shared or busy floor.",
+    "The practice and the badge may come from a tool outside Classroom, which could ask a volunteer to sign in again.",
+    "All five items are visible from the start, and only the badge depends on a score."
+  ],
+  "not_covered": [
+    "WCAG conformance. The access checks here are a first look.",
+    "Whether the food safety and allergen content is correct.",
+    "Whether volunteers handle food safely after the course. That takes watching a real first shift."
+  ]
+}
